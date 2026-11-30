@@ -1,21 +1,22 @@
 ---
 name: pull-request-description
 description: >-
-  Generate a pull request description that matches the repo's existing conventions. Use this whenever the user asks to write, generate, or fill in a PR description — even if they just say 'write the PR body' or 'summarize this branch for review.'
+  Generate a pull request description, following the repo's pull request template when it has one. Use this whenever the user asks to write, generate, or fill in a PR description — even if they just say 'write the PR body' or 'summarize this branch for review.' Also covers adding a table of before and after screenshots for a UI change, which happens only when the user asks for one.
 ---
 
 # Pull Request Description
 
-## Learn the repo's style first
+## Check for a pull request template
 
-PR description conventions vary a lot between repos, so before writing anything, read the descriptions of the 10 most recent merged pull requests:
+Before writing anything, look for a pull request template in the repo:
 
 ```bash
-gh pr list --state merged --limit 10
-gh pr view <number> --json body
+git ls-files | grep -i pull_request_template
 ```
 
-Use these to understand the formatting, tone, and level of detail this repo expects, and match them. The template below is a starting point, not a replacement for the repo's own conventions — if the existing PRs do something different, follow them.
+If there is one, the body follows it: keep its headings and order, and fill in each section. If there isn't, use the body template below.
+
+Take the format from that file or from this guide, never from past pull requests or commit messages.
 
 ## Title
 
@@ -46,7 +47,7 @@ The reader is a reviewer who wants to understand the PR in under a minute. Every
 
 ## Full output example
 
-Unless the repo's existing PRs use a different structure (see above), the output should look exactly like this — same structure, same headings, nothing added:
+Unless the repo has a pull request template (see above), the output should look exactly like this — same structure, same headings, nothing added. The Screenshots section is there only when the user asked for before and after screenshots (see below); without that request the output ends after Changes:
 
 ```text
 fix(web): stop duplicate form submissions
@@ -59,8 +60,20 @@ Prevent users from accidentally submitting a form twice by disabling the submit 
 
 - Disable submit button during submission
 - Add debounce to form submit handler
+
+## Screenshots
+
+| Before | After |
+| --- | --- |
+| form-before.png | form-after.png |
 ```
+
+## Before and after screenshots
+
+Opt-in: only when the user specifically asks for before and after screenshots, and the PR changes UI. A UI change on its own gets the standard description — the captures take real work and most reviews don't need them.
+
+When asked, follow [`references/screenshots.md`](references/screenshots.md): it captures the changed UI on the running app, at the merge base and on this branch, and adds each pair to the body as a table.
 
 ## After sharing the description
 
-Immediately commit the changes unless the user explicitly tells you otherwise; do not ask for confirmation. Use the PR description as the commit message (title as the subject line, body below it). Only commit — never push. Pushing is the user's call to make separately.
+Immediately commit the changes unless the user explicitly tells you otherwise; do not ask for confirmation. Use the PR description as the commit message (title as the subject line, body below it, without the screenshots section). Only commit — never push. Pushing is the user's call to make separately.
